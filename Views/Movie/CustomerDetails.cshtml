@@ -1,7 +1,12 @@
 @model ASPCoreFirstApp.Models.Customer
+@{
+    ViewData["Title"] = "Détails du client";
+}
 
-<div style="font-family: Arial, sans-serif; margin: 30px;">
-    <h2>Détails du Client</h2>
-    <p><strong>ID :</strong> @Model.Id</p>
-    <p><strong>Nom :</strong> @Model.Name</p>
+<div class="page-head"><h1>Détails du client</h1></div>
+<div class="panel form-narrow">
+    <dl class="facts">
+        <dt>ID</dt><dd>@Model.Id</dd>
+        <dt>Nom</dt><dd>@Model.Name</dd>
+    </dl>
 </div>

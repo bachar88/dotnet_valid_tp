@@ -1,8 +1,23 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Accueil";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <h1>Ce qui est en rayon, et chez qui.</h1>
+    <p>Gérez le catalogue de films, les clients abonnés et les locations en cours depuis un seul endroit.</p>
+</section>
+
+<section class="doors" aria-label="Accès rapide">
+    <a class="door" asp-controller="Movie" asp-action="Index">
+        <strong>Films</strong>
+        <span>Parcourir le catalogue, louer un film, lire les avis.</span>
+    </a>
+    <a class="door" asp-controller="Customer" asp-action="Index">
+        <strong>Clients</strong>
+        <span>Consulter les abonnés et leurs remises.</span>
+    </a>
+    <a class="door" asp-controller="Genre" asp-action="Index">
+        <strong>Genres</strong>
+        <span>Organiser le catalogue par rayon.</span>
+    </a>
+</section>

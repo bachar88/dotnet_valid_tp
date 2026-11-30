@@ -1,21 +1,27 @@
 @model ASPCoreFirstApp.Models.Movie
+@{
+    ViewData["Title"] = "Modifier le film";
+}
 
-<div style="width: 45%; margin: 40px auto; font-family: Arial, sans-serif;">
-    <h2>Modifier le Film</h2>
-    <hr />
+<div class="page-head"><h1>Modifier le film</h1></div>
+
+<div class="panel form-narrow">
     <form asp-action="Edit" method="post">
         <input type="hidden" asp-for="Id" />
-        <div style="margin-bottom: 15px;">
-            <label asp-for="Name" style="display: block; font-weight: bold;">Titre du Film :</label>
-            <input asp-for="Name" style="width: 100%; padding: 8px;" required />
+        <div class="field">
+            <label asp-for="Name">Titre du film</label>
+            <input asp-for="Name" required />
+            <span asp-validation-for="Name"></span>
         </div>
-        <div style="margin-bottom: 15px;">
-            <label asp-for="GenreId" style="display: block; font-weight: bold;">Genre :</label>
-            <select asp-for="GenreId" asp-items="ViewBag.Genres" style="width: 100%; padding: 8px;">
-                <option value="">-- Sélectionner un Genre --</option>
+        <div class="field">
+            <label asp-for="GenreId">Genre</label>
+            <select asp-for="GenreId" asp-items="ViewBag.Genres">
+                <option value="">Sélectionner un genre</option>
             </select>
         </div>
-        <button type="submit" style="padding: 8px 16px; background-color: #2980b9; color: white; border: none; border-radius: 4px;">Enregistrer</button>
-        <a asp-action="Index" style="margin-left: 10px;">Annuler</a>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a class="btn btn-ghost" asp-action="Index">Annuler</a>
+        </div>
     </form>
 </div>

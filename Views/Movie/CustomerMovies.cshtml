@@ -1,13 +1,28 @@
 @model ASPCoreFirstApp.ViewModels.MovieCustomerViewModel
+@{
+    ViewData["Title"] = "Films loués";
+}
 
-<div style="font-family: Arial, sans-serif; margin: 30px;">
-    <h2>Client : @Model.Customer?.Name (ID: @Model.Customer?.Id)</h2>
-    <hr />
-    <h3>Films loués :</h3>
-    <ul>
-        @foreach (var movie in Model.Movies!)
-        {
-            <li>@movie.Name</li>
-        }
-    </ul>
+<div class="page-head">
+    <div>
+        <h1>@Model.Customer?.Name</h1>
+        <p>Client n° @Model.Customer?.Id</p>
+    </div>
+</div>
+
+<div class="panel">
+    <h3>Films loués</h3>
+    @if (Model.Movies!.Any())
+    {
+        <ul style="margin: 0; padding-left: 20px;">
+            @foreach (var movie in Model.Movies!)
+            {
+                <li>@movie.Name</li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p class="hint">Aucun film loué pour le moment.</p>
+    }
 </div>

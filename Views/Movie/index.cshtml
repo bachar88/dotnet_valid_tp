@@ -1,71 +1,74 @@
 @model IEnumerable<ASPCoreFirstApp.Models.Movie>
+@{
+    ViewData["Title"] = "Films";
+}
 
-<div style="width: 75%; margin: 40px auto; font-family: Arial, sans-serif;">
-    <h2>Liste des Films</h2>
-    <p>
-        <a asp-action="Create" style="padding: 8px 14px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 4px;">
-            + Ajouter un Film
-        </a>
-    </p>
+<div class="page-head">
+    <div>
+        <h1>Films</h1>
+        <p>Le catalogue complet. Cliquez sur un en-tête pour trier.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Ajouter un film</a>
+</div>
 
-    <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+<div class="table-wrap">
+    <table class="data">
         <thead>
-        <tr style="background-color: #2c3e50; color: white; text-align: left;">
-            <th style="padding: 12px;">
-                <a asp-action="Index" asp-route-sortOrder="@ViewBag.IdSortParm" style="color: white; text-decoration: none;">ID ↕</a>
-            </th>
-            <th style="padding: 12px;">
-                <a asp-action="Index" asp-route-sortOrder="@ViewBag.NameSortParm" style="color: white; text-decoration: none;">Titre ↕</a>
-            </th>
-            <th style="padding: 12px;">
-                <a asp-action="Index" asp-route-sortOrder="@ViewBag.GenreSortParm" style="color: white; text-decoration: none;">Genre ↕</a>
-            </th>
-            <th style="padding: 12px;">Disponibilité</th>
-            <th style="padding: 12px;">Actions</th>
+        <tr>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.IdSortParm">ID ↕</a></th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.NameSortParm">Titre ↕</a></th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.GenreSortParm">Genre ↕</a></th>
+            <th>Disponibilité</th>
+            <th></th>
         </tr>
         </thead>
         <tbody>
         @foreach (var item in Model)
         {
-        <tr style="border-bottom: 1px solid #ddd;">
-            <td style="padding: 12px;">@item.Id</td>
-            <td style="padding: 12px; font-weight: bold;">@item.Name</td>
-            <td style="padding: 12px;">@(item.Genre?.Name ?? "—")</td>
-            <td style="padding: 12px;">@(item.IsAvailable ? "✅ Disponible" : "❌ Loué")</td>
-            <td style="padding: 12px;">
-                <a asp-action="Edit" asp-route-id="@item.Id" style="color: #2980b9; margin-right: 10px;">Edit</a>
-                <a asp-action="Details" asp-route-id="@item.Id" style="color: #16a085; margin-right: 10px;">Details</a>
-                <a asp-action="Delete" asp-route-id="@item.Id" style="color: #c0392b;">Delete</a>
-            </td>
-        </tr>
+            <tr>
+                <td class="spine num" style="--h:@UiHelper.Hue(item.Genre?.Name)">@item.Id</td>
+                <td class="title">@item.Name</td>
+                <td class="muted">@(item.Genre?.Name ?? "Non classé")</td>
+                <td>
+                    @if (item.IsAvailable)
+                    {
+                        <span class="tag tag-ok">Disponible</span>
+                    }
+                    else
+                    {
+                        <span class="tag tag-out">Loué</span>
+                    }
+                </td>
+                <td>
+                    <div class="actions">
+                        <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@item.Id">Détails</a>
+                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@item.Id">Modifier</a>
+                        <a class="btn btn-ghost btn-sm" asp-action="Delete" asp-route-id="@item.Id">Supprimer</a>
+                    </div>
+                </td>
+            </tr>
         }
         </tbody>
     </table>
-
-    @if (ViewBag.TotalPages > 1)
+    @if (!Model.Any())
     {
-    <div style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 12px;">
+        <div class="empty">Aucun film dans le catalogue. Ajoutez le premier.</div>
+    }
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <div class="pager">
         @if (ViewBag.CurrentPage > 1)
         {
-        <a asp-action="Index"
-           asp-route-page="@(ViewBag.CurrentPage - 1)"
-           asp-route-sortOrder="@ViewBag.CurrentSort"
-           style="padding: 6px 12px; background-color: #2c3e50; color: white; text-decoration: none; border-radius: 4px;">
-            ← Précédent
-        </a>
+            <a class="btn btn-ink btn-sm" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-sortOrder="@ViewBag.CurrentSort">← Précédent</a>
         }
 
         <span>Page <strong>@ViewBag.CurrentPage</strong> sur <strong>@ViewBag.TotalPages</strong></span>
 
         @if (ViewBag.CurrentPage < ViewBag.TotalPages)
         {
-        <a asp-action="Index"
-           asp-route-page="@(ViewBag.CurrentPage + 1)"
-           asp-route-sortOrder="@ViewBag.CurrentSort"
-           style="padding: 6px 12px; background-color: #2c3e50; color: white; text-decoration: none; border-radius: 4px;">
-            Suivant →
-        </a>
+            <a class="btn btn-ink btn-sm" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-sortOrder="@ViewBag.CurrentSort">Suivant →</a>
         }
     </div>
-    }
-</div>
+}

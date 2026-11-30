@@ -1,83 +1,113 @@
 @model ASPCoreFirstApp.ViewModels.MovieDetailsViewModel
+@{
+    ViewData["Title"] = Model.Movie.Name;
+}
 
-<div style="width: 65%; margin: 40px auto; font-family: Arial, sans-serif;">
-    <h2>@Model.Movie.Name</h2>
-    <p><strong>Genre :</strong> @(Model.Movie.Genre?.Name ?? "Non classé")</p>
-    <p><strong>Disponibilité :</strong> @(Model.Movie.IsAvailable ? "Disponible" : "Loué")</p>
-    <p><strong>Note moyenne :</strong> @(Model.Reviews.Count > 0 ? $"{Model.AverageRating} / 5 ({Model.Reviews.Count} avis)" : "Aucun avis")</p>
+<section class="poster" style="--h:@UiHelper.Hue(Model.Movie.Genre?.Name)">
+    <div class="meta">
+        <span class="tag tag-plain">@(Model.Movie.Genre?.Name ?? "Non classé")</span>
+        @if (Model.Movie.IsAvailable)
+        {
+            <span class="tag tag-ok">Disponible</span>
+        }
+        else
+        {
+            <span class="tag tag-out">Loué</span>
+        }
+    </div>
+    <h1>@Model.Movie.Name</h1>
+    <div class="rating-big">
+        @if (Model.Reviews.Count > 0)
+        {
+            <span class="stars" aria-hidden="true">@UiHelper.Stars((int)Math.Round((double)Model.AverageRating))</span>
+            <span>@Model.AverageRating / 5 (@Model.Reviews.Count avis)</span>
+        }
+        else
+        {
+            <span>Aucun avis pour le moment</span>
+        }
+    </div>
+</section>
 
-    @if (TempData["Error"] != null)
-    {
-        <div style="padding: 10px; background-color: #f8d7da; color: #721c24; border-radius: 4px; margin-bottom: 15px;">
-            @TempData["Error"]
-        </div>
-    }
-    
-    @if (Model.Movie.IsAvailable)
-    {
-        <form asp-action="Rent" method="post" style="margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 6px;">
-            <input type="hidden" name="movieId" value="@Model.Movie.Id" />
-            <label for="customerId"><strong>Louer à :</strong></label>
-            <select name="customerId" asp-items="Model.Customers" style="padding: 6px; margin: 0 10px;"></select>
-            <button type="submit" style="padding: 7px 14px; background-color: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                Louer
-            </button>
-        </form>
-    }
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-error">@TempData["Error"]</div>
+}
 
-    <hr style="margin: 30px 0;" />
-
-    <h3>Donner un avis</h3>
-    <form asp-action="AddReview" method="post" style="margin-bottom: 30px; padding: 15px; background-color: #f9f9f9; border-radius: 6px;">
+@if (Model.Movie.IsAvailable)
+{
+    <form class="panel" asp-action="Rent" method="post">
+        <h3>Louer ce film</h3>
         <input type="hidden" name="movieId" value="@Model.Movie.Id" />
-        <div style="margin-bottom: 10px;">
-            <label>Votre nom :</label>
-            <input type="text" name="author" required style="width: 100%; padding: 6px;" />
+        <div class="row">
+            <div class="field" style="flex: 1 1 240px;">
+                <label for="customerId">Client</label>
+                <select id="customerId" name="customerId" asp-items="Model.Customers"></select>
+            </div>
+            <button type="submit" class="btn btn-primary">Louer</button>
         </div>
-        <div style="margin-bottom: 10px;">
-            <label>Note (1 à 5) :</label>
-            <input type="number" name="rating" min="1" max="5" value="5" required style="width: 80px; padding: 6px;" />
-        </div>
-        <div style="margin-bottom: 10px;">
-            <label>Commentaire :</label>
-            <textarea name="comment" rows="3" style="width: 100%; padding: 6px;"></textarea>
-        </div>
-        <div style="margin-bottom: 10px;">
-            <label>Étiquettes (séparées par des virgules) :</label>
-            <input type="text" name="tags" placeholder="chef-d-oeuvre, visuel, bande-son" style="width: 100%; padding: 6px;" />
-        </div>
-        <div style="margin-bottom: 10px;">
-            <label>Langue (optionnel) :</label>
-            <input type="text" name="language" placeholder="FR, EN..." style="width: 120px; padding: 6px;" />
-            <label style="margin-left: 20px;">
-                <input type="checkbox" name="isSpoiler" value="true" /> Contient un spoiler
-            </label>
-        </div>
-        <button type="submit" style="padding: 8px 16px; background-color: #27ae60; color: white; border: none; border-radius: 4px;">
-            Publier l'avis
-        </button>
     </form>
-    
+}
+
+<form class="panel" asp-action="AddReview" method="post">
+    <h3>Donner un avis</h3>
+    <input type="hidden" name="movieId" value="@Model.Movie.Id" />
+    <div class="row" style="margin-bottom: 18px;">
+        <div class="field" style="flex: 2 1 220px;">
+            <label for="author">Votre nom</label>
+            <input type="text" id="author" name="author" required />
+        </div>
+        <div class="field" style="flex: 0 0 110px;">
+            <label for="rating">Note (1 à 5)</label>
+            <input type="number" id="rating" name="rating" min="1" max="5" value="5" required />
+        </div>
+    </div>
+    <div class="field">
+        <label for="comment">Commentaire</label>
+        <textarea id="comment" name="comment" rows="3"></textarea>
+    </div>
+    <div class="field">
+        <label for="tags">Étiquettes <span class="hint">séparées par des virgules</span></label>
+        <input type="text" id="tags" name="tags" placeholder="chef-d-oeuvre, visuel, bande-son" />
+    </div>
+    <div class="row" style="margin-bottom: 18px;">
+        <div class="field" style="flex: 0 0 140px;">
+            <label for="language">Langue <span class="hint">optionnel</span></label>
+            <input type="text" id="language" name="language" placeholder="FR, EN" />
+        </div>
+        <label class="label" style="margin: 0 0 10px;"><input type="checkbox" name="isSpoiler" value="true" />Contient un spoiler</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Publier l'avis</button>
+</form>
+
+<section class="panel">
     <h3>Avis des spectateurs (@Model.Reviews.Count)</h3>
+    @if (Model.Reviews.Count == 0)
+    {
+        <p class="hint">Personne n'a encore donné son avis sur ce film.</p>
+    }
     @foreach (var review in Model.Reviews)
     {
-        <div style="border-bottom: 1px solid #eee; padding: 12px 0;">
-            <strong>@review.Author</strong> — ⭐ @review.Rating / 5
-            @if (review.IsSpoiler == true)
-            {
-                <span style="background-color: #e74c3c; color: white; font-size: 11px; padding: 2px 6px; border-radius: 3px; margin-left: 8px;">SPOILER</span>
-            }
-            @if (!string.IsNullOrEmpty(review.Language))
-            {
-                <span style="color: #777; font-size: 12px;"> [@review.Language]</span>
-            }
-            <p style="margin: 6px 0;">@review.Comment</p>
+        <article class="review">
+            <div class="review-head">
+                <strong>@review.Author</strong>
+                <span class="stars" aria-label="@review.Rating sur 5">@UiHelper.Stars(review.Rating)</span>
+                @if (review.IsSpoiler == true)
+                {
+                    <span class="tag tag-spoiler">Spoiler</span>
+                }
+                @if (!string.IsNullOrEmpty(review.Language))
+                {
+                    <span class="tag tag-plain">@review.Language</span>
+                }
+            </div>
+            <p>@review.Comment</p>
             @if (review.Tags.Any())
             {
-                <small style="color: #2980b9;">#@string.Join(" #", review.Tags)</small>
+                <span class="hashtags">#@string.Join(" #", review.Tags)</span>
             }
-        </div>
+        </article>
     }
+</section>
 
-    <p style="margin-top: 25px;"><a asp-action="Index">← Retour au catalogue</a></p>
-</div>
+<p style="margin-top: 24px;"><a asp-action="Index">← Retour au catalogue</a></p>
